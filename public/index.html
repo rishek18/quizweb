@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lens of Patterns — Business Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--surface:#12121a;--card:#1a1a26;--border:#2a2a3d;
+  --accent:#e8c547;--purple:#5e4fff;--text:#f0eefc;--muted:#7a7898;
+  --green:#3ecf8e;--red:#f56565;--r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(94,79,255,.04)1px,transparent 1px),linear-gradient(90deg,rgba(94,79,255,.04)1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+.glow{position:fixed;width:600px;height:600px;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+.g1{top:-200px;left:-200px;background:rgba(94,79,255,.12)}
+.g2{bottom:-200px;right:-200px;background:rgba(232,197,71,.08)}
+
+.screen{position:relative;z-index:1;display:none;min-height:100vh;padding:40px 20px}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* shared */
+.badge{display:inline-block;background:rgba(94,79,255,.15);border:1px solid rgba(94,79,255,.35);color:var(--purple);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;padding:6px 18px;border-radius:99px}
+h1.big{font-family:'Playfair Display',serif;font-size:clamp(38px,7vw,76px);font-weight:900;line-height:1.05;background:linear-gradient(135deg,#f0eefc 30%,var(--accent)100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-1px}
+.sub{font-size:13px;font-family:'DM Mono',monospace;color:var(--muted);letter-spacing:4px;text-transform:uppercase}
+.divider{width:60px;height:2px;background:linear-gradient(90deg,var(--purple),var(--accent));border-radius:2px}
+
+input[type=text]{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;padding:14px 20px;border-radius:var(--r);outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(94,79,255,.18)}
+input::placeholder{color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--accent);color:#0a0a0f;font-family:'DM Sans',sans-serif;font-weight:600;font-size:15px;padding:14px 36px;border:none;border-radius:var(--r);cursor:pointer;transition:transform .15s,box-shadow .15s;width:100%}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(232,197,71,.3)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.outline{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.outline:hover{border-color:var(--purple);box-shadow:0 8px 24px rgba(94,79,255,.2)}
+.btn.sm{font-size:13px;padding:10px 22px;width:auto}
+
+/* landing */
+#landing{text-align:center;gap:26px}
+.meta{display:flex;gap:32px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.mi{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mi .n{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--accent)}
+.mi .l{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:'DM Mono',monospace}
+.nform{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px;align-items:center}
+
+/* quiz */
+#quiz{justify-content:flex-start;padding-top:60px}
+.qhdr{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-wrap:wrap;gap:12px}
+.qtitle{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--accent)}
+.qctr{font-family:'DM Mono',monospace;font-size:13px;color:var(--muted)}
+.qctr span{color:var(--text);font-weight:500}
+.pbwrap{width:100%;max-width:720px;height:4px;background:var(--border);border-radius:99px;margin-bottom:32px;overflow:hidden}
+.pbfill{height:100%;background:linear-gradient(90deg,var(--purple),var(--accent));border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 40px;width:100%;max-width:720px;margin-bottom:24px;animation:up .35s cubic-bezier(.4,0,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.qnum{font-family:'DM Mono',monospace;font-size:11px;color:var(--purple);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px}
+.qtext{font-size:18px;font-weight:500;line-height:1.5;color:var(--text);margin-bottom:28px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.opts{grid-template-columns:1fr}.qcard{padding:24px 20px}}
+.opt{background:var(--surface);border:1.5px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:14px 18px;border-radius:12px;cursor:pointer;text-align:left;transition:all .18s;display:flex;align-items:center;gap:12px;line-height:1.4}
+.ol{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;min-width:26px;border-radius:6px;background:var(--border);font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--muted);transition:all .18s}
+.opt:hover:not(:disabled){border-color:var(--purple);background:rgba(94,79,255,.08)}
+.opt:hover:not(:disabled) .ol{background:var(--purple);color:#fff}
+.opt.sel{border-color:var(--purple);background:rgba(94,79,255,.14)}
+.opt.sel .ol{background:var(--purple);color:#fff}
+.opt:disabled{cursor:default}
+.navrow{display:flex;justify-content:flex-end;width:100%;max-width:720px}
+.btnn{background:var(--purple);color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;padding:12px 28px;border:none;border-radius:var(--r);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s,transform .15s,box-shadow .15s}
+.btnn.vis{opacity:1;pointer-events:auto}
+.btnn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(94,79,255,.35)}
+
+/* overlay */
+#overlay{display:none;position:fixed;inset:0;background:rgba(10,10,15,.88);backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center;flex-direction:column;gap:20px;text-align:center;padding:20px}
+#overlay.on{display:flex}
+.spin{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spintxt{font-family:'DM Mono',monospace;font-size:14px;color:var(--muted)}
+
+/* result — score IS shown to candidate */
+#result{text-align:center;gap:28px;padding-top:60px}
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:48px 40px;max-width:520px;width:100%}
+.ring-wrap{position:relative;width:140px;height:140px;margin:0 auto 24px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.rbg{fill:none;stroke:var(--border);stroke-width:10}
+.rfill{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:352;stroke-dashoffset:352;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1) .3s}
+.rtext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rbig{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;color:var(--accent);line-height:1}
+.rtot{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.rname{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--text)}
+.rmsg{font-size:14px;color:var(--muted);line-height:1.6;max-width:340px;margin:0 auto}
+.rstats{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:20px 0}
+.sbox{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 22px;min-width:90px}
+.sv{font-family:'Playfair Display',serif;font-size:24px;font-weight:700}
+.sv.c{color:var(--green)}.sv.w{color:var(--red)}.sv.p{color:var(--accent)}
+.sl{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:'DM Mono',monospace;margin-top:2px}
+
+.err-banner{background:rgba(245,101,101,.1);border:1px solid rgba(245,101,101,.3);color:var(--red);font-size:13px;font-family:'DM Mono',monospace;padding:12px 16px;border-radius:10px;margin-top:12px;display:none}
+.err-banner.on{display:block}
+@media(max-width:600px){.rcard{padding:32px 20px}}
+</style>
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+
+<!-- overlay -->
+<div id="overlay"><div class="spin"></div><div class="spintxt" id="spintxt">Saving your submission…</div></div>
+
+<!-- ── LANDING ── -->
+<div id="landing" class="screen active">
+  <div class="badge">College Fest Quiz</div>
+  <h1 class="big">Lens of Patterns</h1>
+  <div class="divider"></div>
+  <p class="sub">Round 1 — Business Quiz</p>
+  <div class="meta">
+    <div class="mi"><span class="n">20</span><span class="l">Questions</span></div>
+    <div class="mi"><span class="n">MCQ</span><span class="l">Format</span></div>
+    <div class="mi"><span class="n">1×</span><span class="l">Attempt</span></div>
+  </div>
+  <div class="nform">
+    <input type="text" id="pname" placeholder="Enter your full name to begin…" maxlength="60" autocomplete="off"/>
+    <button class="btn" onclick="startQuiz()">Begin Quiz →</button>
+    <a href="/admin.html" class="btn outline sm" style="text-decoration:none;margin-top:4px">🔒 Admin Panel</a>
+  </div>
+</div>
+
+<!-- ── QUIZ ── -->
+<div id="quiz" class="screen">
+  <div class="qhdr">
+    <span class="qtitle">Lens of Patterns</span>
+    <span class="qctr">Question <span id="qnum">1</span> of 20</span>
+  </div>
+  <div class="pbwrap"><div class="pbfill" id="pb" style="width:5%"></div></div>
+  <div class="qcard" id="qcard">
+    <div class="qnum" id="qlbl">QUESTION 01</div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+  </div>
+  <div class="navrow"><button class="btnn" id="nxt" onclick="nextQ()">Next →</button></div>
+</div>
+
+<!-- ── RESULT (score visible to candidate) ── -->
+<div id="result" class="screen">
+  <div class="rcard">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 120 120" width="140" height="140">
+        <circle class="rbg" cx="60" cy="60" r="56"/>
+        <circle class="rfill" id="ring" cx="60" cy="60" r="56"/>
+      </svg>
+      <div class="rtext"><div class="rbig" id="rbig">0</div><div class="rtot">/ 20</div></div>
+    </div>
+    <div class="rname" id="rname"></div>
+    <div class="rmsg" id="rmsg" style="margin:10px 0 20px"></div>
+    <div class="rstats">
+      <div class="sbox"><div class="sv c" id="sc">0</div><div class="sl">Correct</div></div>
+      <div class="sbox"><div class="sv w" id="sw">0</div><div class="sl">Wrong</div></div>
+      <div class="sbox"><div class="sv p" id="sp">0%</div><div class="sl">Score</div></div>
+    </div>
+    <button class="btn outline sm" onclick="location.reload()">← Take Another Attempt</button>
+    <div class="err-banner" id="errbanner">Could not save to server. Your score is shown above but may not appear in the admin panel.</div>
+  </div>
+</div>
+
+<script>
+const QS=[
+  {q:"Which company owns the search engine Google?",o:["Microsoft","Apple","Alphabet Inc.","Meta"],a:2},
+  {q:"Who is the founder of Reliance Industries?",o:["Mukesh Ambani","Anil Ambani","Dhirubhai Ambani","Vijay Mallya"],a:2},
+  {q:'Which is the full form of "FEMA" in the Indian financial context?',o:["Foreign Exchange Management Act","Foreign Economic Monitoring Agency","Foreign Export Management Act","Financial Export Market Authority"],a:0},
+  {q:"Which company's tagline is \"Think Different\"?",o:["Samsung","Sony","Apple","Huawei"],a:2},
+  {q:"The Reserve Bank of India was established in which year?",o:["1935","1947","1950","1969"],a:0},
+  {q:'Which of the following is an example of a "blue-chip" company in India?',o:["Tesla India","Tata Consultancy Services (TCS)","Zomato","Nykaa"],a:1},
+  {q:"Which e-commerce company started as an online bookstore in 1994?",o:["Alibaba","Flipkart","Amazon","eBay"],a:2},
+  {q:'What does "IPO" stand for in business and finance?',o:["Initial Price Offer","International Public Offer","Initial Public Offering","Immediate Profit Option"],a:2},
+  {q:'Which Indian state is often called the "Silicon Valley of India" due to its IT industry?',o:["Uttar Pradesh","Maharashtra","Karnataka","Tamil Nadu"],a:2},
+  {q:"Which organization regulates the securities market in India?",o:["SEBI","RBI","IRDAI","TRAI"],a:0},
+  {q:"Which company owns the brands Pepsi and Lay's in India?",o:["Coca-Cola","Gammon","PepsiCo","Parle Agro"],a:2},
+  {q:"What is the term for selling the same product in different markets at different prices?",o:["Market skimming","Price discrimination","Penetration pricing","Bundle pricing"],a:1},
+  {q:"Which of the following is a public sector bank in India?",o:["HDFC Bank","ICICI Bank","Axis Bank","State Bank of India"],a:3},
+  {q:'Which global company is known for the slogan "Just Do It"?',o:["Puma","Adidas","Nike","Reebok"],a:2},
+  {q:'In SWOT analysis, "W" stands for:',o:["Weakness","Workforce","Wealth","Workflow"],a:0},
+  {q:"Which of the following is an example of a fixed cost in a factory?",o:["Hourly wages","Raw-material cost","Rent for the factory","Electricity per unit"],a:2},
+  {q:"Which Indian IT company is associated with the IPL team Chennai Super Kings?",o:["Infosys","Wipro","NTT Data (formerly part of SingTel)","Chennai Super Kings Pte Ltd"],a:3},
+  {q:'What does "R&D" stand for in business?',o:["Revenue and Demand","Risk and Development","Research and Development","Return and Debt"],a:2},
+  {q:"Which of the following is not a popular mode of international market entry?",o:["Direct exporting","FDI (Foreign Direct Investment)","Franchising","Price fixing"],a:3},
+  {q:'Which Indian group owns the luxury hotel chain "Taj"?',o:["Oberoi","Aditya Birla Group","Tata Group","ITC"],a:2}
+];
+const L=['A','B','C','D'];
+let cq=0,ua=Array(20).fill(null),pname='',done=false;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+
+function startQuiz(){
+  const v=document.getElementById('pname').value.trim();
+  if(!v){document.getElementById('pname').style.borderColor='var(--red)';document.getElementById('pname').focus();return;}
+  document.getElementById('pname').style.borderColor='';
+  pname=v;cq=0;ua=Array(20).fill(null);renderQ();show('quiz');
+}
+
+function renderQ(){
+  done=false;
+  const q=QS[cq];
+  document.getElementById('qnum').textContent=cq+1;
+  document.getElementById('qlbl').textContent='QUESTION '+String(cq+1).padStart(2,'0');
+  document.getElementById('qtext').textContent=q.q;
+  document.getElementById('pb').style.width=((cq+1)/20*100)+'%';
+  const w=document.getElementById('opts');w.innerHTML='';
+  q.o.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';
+    b.innerHTML=`<span class="ol">${L[i]}</span>${o}`;
+    b.onclick=()=>pick(i);w.appendChild(b);
+  });
+  const nb=document.getElementById('nxt');nb.classList.remove('vis');
+  nb.textContent=cq===19?'Submit Quiz →':'Next →';
+  const c=document.getElementById('qcard');c.style.animation='none';c.offsetHeight;c.style.animation='';
+}
+
+function pick(idx){
+  if(done)return;done=true;ua[cq]=idx;
+  document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===idx)b.classList.add('sel');});
+  document.getElementById('nxt').classList.add('vis');
+}
+
+function nextQ(){if(cq<19){cq++;renderQ();}else{submitQuiz();}}
+
+function calcScore(){return ua.reduce((s,a,i)=>s+(a===QS[i].a?1:0),0);}
+
+async function submitQuiz(){
+  const score=calcScore();
+  const pct=Math.round(score/20*100);
+
+  // Build detailed answers for admin review
+  const questions=QS.map((q,i)=>({
+    q:q.q, opts:q.o, correct:q.a,
+    chosen:ua[i],
+    chosenText:ua[i]!==null?q.o[ua[i]]:'Not answered',
+    correctText:q.o[q.a],
+    isCorrect:ua[i]===q.a
+  }));
+
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('spintxt').textContent='Saving your submission…';
+
+  let saved=false;
+  try{
+    const res=await fetch('/api/submit',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:pname,score,total:20,answers:ua,questions})
+    });
+    saved=res.ok;
+  }catch(e){console.error('Submit failed:',e);}
+
+  document.getElementById('overlay').classList.remove('on');
+
+  // Show result with score
+  document.getElementById('rname').textContent=pname;
+  document.getElementById('rbig').textContent=score;
+  document.getElementById('sc').textContent=score;
+  document.getElementById('sw').textContent=20-score;
+  document.getElementById('sp').textContent=pct+'%';
+
+  const msgs=[[0,5,"Keep studying! Every expert was once a beginner. 💪"],[6,10,"Good effort! A bit more practice and you'll ace it. 📚"],[11,14,"Nice work! Solid grip on business concepts. 👍"],[15,17,"Great job! You know your business fundamentals. 🌟"],[18,20,"Outstanding! Business genius in the making! 🏆"]];
+  let msg=msgs[0][2];for(const[lo,hi,m]of msgs)if(score>=lo&&score<=hi){msg=m;break;}
+  document.getElementById('rmsg').textContent=msg;
+
+  setTimeout(()=>{document.getElementById('ring').style.strokeDashoffset=352-(score/20)*352;},100);
+  if(!saved)document.getElementById('errbanner').classList.add('on');
+  show('result');
+}
+</script>
+</body>
+</html>

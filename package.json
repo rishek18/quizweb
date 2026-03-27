@@ -1,0 +1,8 @@
+{
+  "name": "lop-quiz",
+  "version": "1.0.0",
+  "description": "Lens of Patterns — Business Quiz",
+  "dependencies": {
+    "@vercel/kv": "^2.0.0"
+  }
+}
